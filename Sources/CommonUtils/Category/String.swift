@@ -83,18 +83,16 @@ public extension String {
     }
     
     var precision: Int {
-        var newPre = self
-        while newPre.hasSuffix("0") {
-            newPre = "\(newPre.prefix(newPre.count - 2))"
-        }
-        let arr = newPre.components(separatedBy: ".")
-        if arr.count == 1 {
+        // 只处理小数点后的部分，去掉末尾的 0
+        guard let dotIndex = self.firstIndex(of: ".") else {
             return 0
         }
-        if let str = arr.last {
-            return str.count
+        let afterDot = self[self.index(after: dotIndex)...]
+        var trimmed = afterDot
+        while trimmed.hasSuffix("0") && trimmed.count > 1 {
+            trimmed = trimmed.dropLast()
         }
-        return 0
+        return trimmed.count
     }
     
     func urlEncodeString() -> String? {
